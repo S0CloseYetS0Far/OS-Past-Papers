@@ -260,6 +260,84 @@ table.mini th { background: var(--paper); font-weight: 500; }
   .hide-sm { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Print button on each chapter card */
+.chbox { position: relative; display: grid; }
+.chbox.all { grid-column: 1 / -1; }
+.chbox .ch { padding-right: 4.6rem; }
+.pbtn {
+  position: absolute; top: .65rem; right: .65rem; font: 500 .72rem/1 var(--f-mono); color: var(--muted);
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: .38rem .65rem;
+}
+.pbtn:hover { border-color: var(--accent); color: var(--ink); }
+
+/* Paper-exam print view: built into #printSheet by a chapter's Print button, shown only while printing it */
+#printSheet { display: none; }
+@page exam {
+  size: A4; margin: 16mm 16mm 18mm 18mm;
+  @bottom-left { content: "CS222 — Operating Systems"; font: 9pt "Times New Roman", Times, serif; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 9pt "Times New Roman", Times, serif; }
+}
+@media print {
+  html.p-on, html.p-on body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; }
+  html.p-on header.top, html.p-on #app, html.p-on #navbar { display: none !important; }
+  html.p-on #printSheet { display: block; page: exam; font: 11pt/1.4 "Times New Roman", Times, serif; color: #000; text-align: left; }
+  #printSheet * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+  #printSheet h2, #printSheet h3 { font-family: inherit; letter-spacing: 0; }
+  #printSheet b, #printSheet strong, #printSheet mark { font-weight: 700; }
+  #printSheet pre {
+    font: 9.5pt/1.35 "Courier New", Courier, monospace; white-space: pre-wrap; border: .75pt solid #000;
+    padding: 2mm 3mm; margin: 2mm 0; display: inline-block; min-width: 50%; max-width: 100%; border-radius: 0;
+  }
+  #printSheet code { font: 9.5pt "Courier New", Courier, monospace; }
+  #printSheet table.mini { border-collapse: collapse; margin: 2mm 0; font: 10pt/1.3 "Times New Roman", Times, serif; }
+  #printSheet table.mini th, #printSheet table.mini td { border: .75pt solid #000; padding: 1mm 2.5mm; text-align: center; }
+  #printSheet table.mini th { font-weight: 700; }
+  #printSheet tr, #printSheet img, #printSheet pre { break-inside: avoid; }
+
+  .p-head { border-bottom: 1.5pt solid #000; padding-bottom: 3mm; margin-bottom: 5mm; }
+  .p-course { font-size: 12pt; font-weight: 700; }
+  .p-title { font-size: 15pt; font-weight: 700; margin-top: 1mm; }
+  .p-sub { font-size: 10pt; font-style: italic; margin-bottom: 3mm; }
+  .p-fields > div { display: flex; align-items: baseline; gap: 2.5mm; margin-top: 3.2mm; }
+  .p-fields i { display: inline-block; width: 52mm; border-bottom: .75pt solid #000; height: 1em; }
+  .p-fields i.w-long { width: 100mm; }
+  .p-fields i.w-short { width: 16mm; }
+  .p-fields i + span { margin-left: 6mm; }
+  .p-fields i.w-short + span { margin-left: 0; }
+
+  .p-sech { font-size: 12pt; font-weight: 700; margin: 6mm 0 3mm; break-after: avoid; }
+  .p-sech span { font-weight: 400; font-size: 10pt; }
+  .p-grid { border-collapse: collapse; margin: 0 0 5mm; break-inside: avoid; }
+  .p-grid th, .p-grid td { border: .75pt solid #000; width: 12mm; text-align: center; padding: 0; }
+  .p-grid th { font-size: 9pt; font-weight: 400; height: 5mm; }
+  .p-grid td { height: 8mm; }
+  .p-grid .x { border: 0; }
+
+  .p-q { break-inside: avoid; margin: 0 0 4.5mm; }
+  .p-qt, .p-ka { display: flex; gap: 1.5mm; }
+  .p-qt > div, .p-ka > div { min-width: 0; flex: 1; }
+  .p-n { flex: none; min-width: 7.5mm; }
+  .p-img { display: block; max-width: 125mm; max-height: 95mm; margin: 2mm 0 0 9mm; filter: grayscale(1); }
+  .p-opts { list-style: none; margin: 1.5mm 0 0 9mm; padding: 0; }
+  .p-opts li { display: flex; align-items: baseline; gap: 2mm; margin: .7mm 0; }
+  .p-opts.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+  .p-opts.tf { display: flex; gap: 14mm; }
+  .p-circ { flex: none; width: 3.2mm; height: 3.2mm; border: .8pt solid #000; border-radius: 50%; position: relative; top: .5mm; }
+  .p-box { border: .9pt solid #000; margin: 2mm 0 0 9mm; }
+
+  .p-key { break-before: page; }
+  .p-keyh { font-size: 14pt; font-weight: 700; border-bottom: 1.5pt solid #000; padding-bottom: 2mm; margin: 0 0 4mm; }
+  .p-key h3 { font-size: 11.5pt; font-weight: 700; margin: 5mm 0 2mm; break-after: avoid; }
+  .p-kgrid { display: grid; grid-template-columns: repeat(10, 1fr); border-top: .75pt solid #000; border-left: .75pt solid #000; font-size: 10pt; }
+  .p-kgrid span { border-right: .75pt solid #000; border-bottom: .75pt solid #000; padding: .8mm 1.6mm; }
+  .p-kgrid b { font-weight: 400; display: inline-block; min-width: 7mm; }
+  .p-kgrid i { font-style: normal; font-weight: 700; }
+  .p-ka { font-size: 10pt; line-height: 1.35; break-inside: avoid; margin: 0 0 2.6mm; }
+  .p-ka table.mini { font-size: 9pt; margin: 1mm 0; }
+  .p-ka table.mini th, .p-ka table.mini td { padding: .3mm 2mm; }
+  .p-ka .p-img { max-height: 60mm; max-width: 100mm; margin-left: 0; }
+}
 </style>
 
 </head>
@@ -281,6 +359,8 @@ table.mini th { background: var(--paper); font-weight: 500; }
     <button class="btn" id="nextBtn" type="button">Next →</button>
   </div>
 </nav>
+
+<div id="printSheet"></div>
 
 <script src="questions.js"></script>
 <script>
@@ -392,7 +472,7 @@ table.mini th { background: var(--paper); font-weight: 500; }
       extra.forEach(function (n) { h += chapterCard(n); });
       h += '</div>';
     }
-    h += '<p class="note"><b>Keys:</b> <span class="kbd">←</span> <span class="kbd">→</span> move between questions, <span class="kbd">1</span>–<span class="kbd">6</span> pick an option, <span class="kbd">Enter</span> shows the solution. Your answers are remembered in this browser only.</p>';
+    h += '<p class="note"><b>Keys:</b> <span class="kbd">←</span> <span class="kbd">→</span> move between questions, <span class="kbd">1</span>–<span class="kbd">6</span> pick an option, <span class="kbd">Enter</span> shows the solution. <b>Print</b> on a chapter makes a paper exam with the answer key at the end. Your answers are remembered in this browser only.</p>';
     app.innerHTML = h;
 
     document.getElementById("shuffleSw").addEventListener("click", function () {
@@ -410,6 +490,9 @@ table.mini th { background: var(--paper); font-weight: 500; }
         if (i >= 0) { if (saved.types.length > 1) saved.types.splice(i, 1); } else saved.types.push(t);
         persist(); renderHome();
       });
+    });
+    app.querySelectorAll("[data-print]").forEach(function (b) {
+      b.addEventListener("click", function () { printChapter(+b.getAttribute("data-print")); });
     });
     app.querySelectorAll("[data-ch]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -429,10 +512,11 @@ table.mini th { background: var(--paper); font-weight: 500; }
       num = n; title = c.title;
       meta = list.length + " question" + (list.length === 1 ? "" : "s") + (c.deck ? " · " + c.slides + " slides" : " · no slides");
     }
-    return '<button type="button" class="ch' + (n === "all" ? " all" : "") + '" data-ch="' + n + '"' + (list.length ? "" : " disabled") + '>' +
+    return '<div class="chbox' + (n === "all" ? " all" : "") + '"><button type="button" class="ch' + (n === "all" ? " all" : "") + '" data-ch="' + n + '"' + (list.length ? "" : " disabled") + '>' +
       '<span class="num">' + num + '</span><span class="t">' + esc(title) + '</span>' +
       '<span class="meta">' + esc(meta) + (st.done ? " · " + st.done + " done" : "") + '</span>' +
-      '<span class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span></button>';
+      '<span class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span></button>' +
+      (n !== "all" && list.length ? '<button type="button" class="pbtn" data-print="' + n + '" aria-label="Print chapter ' + n + ' as a paper exam">Print</button>' : '') + '</div>';
   }
 
   // ---------- question ----------
@@ -502,6 +586,94 @@ table.mini th { background: var(--paper); font-weight: 500; }
     var st = answeredStats(S.order.map(function (x) { return byId[x]; }));
     document.getElementById("navMid").innerHTML = '<span class="hide-sm">' + st.done + ' answered · </span>' + st.ok + ' correct';
   }
+  // ---------- print: a chapter as a paper exam, answer key on its own page at the end ----------
+  var printSheet = document.getElementById("printSheet");
+  function plain(html) { return String(html).replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim(); }
+  function boxMm(q) {   // answer space grows with the length of the model answer
+    var lines = Math.ceil(plain(q.a).length / 75) + 2;
+    if (/<(table|pre)/.test(q.a) || /<table/.test(q.q) || q.img || q.aimg) lines += 5;   // working space for Gantt charts, tables, drawings
+    return Math.max(4, Math.min(lines, 18)) * 7;
+  }
+  function answerGrid(first, count) {
+    var h = '<table class="p-grid">';
+    for (var r = 0; r < count; r += 10) {
+      var head = "", body = "";
+      for (var i = 0; i < 10; i++) {
+        var on = r + i < count;
+        head += on ? '<th>' + (first + r + i) + '</th>' : '<th class="x"></th>';
+        body += on ? '<td></td>' : '<td class="x"></td>';
+      }
+      h += '<tr>' + head + '</tr><tr>' + body + '</tr>';
+    }
+    return h + '</table>';
+  }
+  function buildPrint(n) {
+    var list = poolFor(n), c = D.chapters[n];   // follows the question-type filter, newest exam first
+    var sections = [
+      { t: "mcq", title: "Choose the correct answer" },
+      { t: "tf", title: "Mark each statement True or False" },
+      { t: "short", title: "Answer the following questions" }
+    ];
+    var num = 0, part = 0, key = [], written = [];
+    var h = '<header class="p-head"><div class="p-course">CS222 — Operating Systems</div>' +
+      '<div class="p-title">Chapter ' + n + ': ' + esc(c.title) + '</div>' +
+      '<div class="p-sub">Practice exam built from past exam questions · ' + list.length + ' question' + (list.length === 1 ? '' : 's') + '</div>' +
+      '<div class="p-fields"><div><span>Student Name (in English):</span><i class="w-long"></i></div>' +
+      '<div><span>Student ID:</span><i></i><span>Date:</span><i></i></div>' +
+      '<div><span>To be answered in (</span><i class="w-short"></i><span>) Minutes</span></div></div></header>';
+    sections.forEach(function (sec) {
+      var qs = list.filter(function (q) { return q.t === sec.t; });
+      if (!qs.length) return;
+      var first = num + 1, last = num + qs.length;
+      h += '<section><h2 class="p-sech">Question ' + (++part) + ': ' + sec.title +
+        ' <span>(' + (first === last ? 'question ' + first : 'questions ' + first + '–' + last) + ')</span></h2>';
+      if (sec.t === "mcq") h += answerGrid(first, qs.length);
+      qs.forEach(function (q) {
+        num++;
+        h += '<div class="p-q"><div class="p-qt"><b class="p-n">' + num + '.</b><div>' + q.q + '</div></div>';
+        if (q.img) h += '<img class="p-img" src="img/' + esc(q.img) + '" alt="">';
+        if (sec.t === "short") {
+          h += '<div class="p-box" style="height:' + boxMm(q) + 'mm"></div>';
+          written.push({ n: num, q: q });
+        } else {
+          var opts = optionsOf(q), tf = sec.t === "tf";
+          var two = !tf && opts.length > 2 && opts.every(function (o) { return String(o).length <= 34; });
+          h += '<ol class="p-opts' + (tf ? ' tf' : two ? ' two' : '') + '">' + opts.map(function (o, i) {
+            return '<li><span class="p-circ"></span><span>' + (tf ? '' : '<b>' + String.fromCharCode(65 + i) + '.</b> ') + esc(o) + '</span></li>';
+          }).join("") + '</ol>';
+          key.push({ n: num, a: tf ? (q.a === 0 ? "T" : "F") : String.fromCharCode(65 + q.a) });
+        }
+        h += '</div>';
+      });
+      h += '</section>';
+    });
+    h += '<section class="p-key"><h2 class="p-keyh">Answer Key — Chapter ' + n + ': ' + esc(c.title) + '</h2>';
+    if (key.length) h += '<h3>Multiple choice' + (list.some(function (q) { return q.t === "tf"; }) ? ' and True / False' : '') + '</h3>' +
+      '<div class="p-kgrid">' + key.map(function (k) { return '<span><b>' + k.n + '</b><i>' + k.a + '</i></span>'; }).join("") + '</div>';
+    if (written.length) h += '<h3>Written answers</h3>' + written.map(function (w) {
+      return '<div class="p-ka"><b class="p-n">' + w.n + '.</b><div>' + w.q.a +
+        (w.q.aimg ? '<img class="p-img" src="img/' + esc(w.q.aimg) + '" alt="">' : '') + '</div></div>';
+    }).join("");
+    return h + '</section>';
+  }
+  var printTitle = null;
+  function printChapter(n) {
+    if (!D.chapters[n] || !poolFor(n).length) return;
+    printSheet.innerHTML = buildPrint(n);
+    if (printTitle === null) printTitle = document.title;
+    document.title = "CS222 Chapter " + n + " - " + D.chapters[n].title;   // default PDF file name
+    document.documentElement.classList.add("p-on");
+    var imgs = [].slice.call(printSheet.querySelectorAll("img"));
+    Promise.all(imgs.map(function (im) {
+      return im.complete ? 0 : new Promise(function (res) { im.onload = im.onerror = res; setTimeout(res, 4000); });
+    })).then(function () { window.print(); });
+  }
+  window.addEventListener("afterprint", function () {
+    if (printTitle === null) return;
+    document.title = printTitle; printTitle = null;
+    document.documentElement.classList.remove("p-on");
+  });
+
   function wrapTables(html) { return html.replace(/<table class="mini">/g, '<div class="tbl"><table class="mini">').replace(/<\/table>/g, "</table></div>"); }
 
   function solution(q, rec) {
@@ -615,6 +787,8 @@ table.mini th { background: var(--paper); font-weight: 500; }
   });
 
   render();
+  var printHash = /^#print-(\d+)$/.exec(location.hash);   // e.g. index.html#print-5 opens chapter 5's print view
+  if (printHash) printChapter(+printHash[1]);
 })();
 </script>
 </body>
