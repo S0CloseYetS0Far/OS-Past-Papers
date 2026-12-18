@@ -522,6 +522,7 @@ table.mini th { background: var(--paper); font-weight: 500; }
   }
 
   // ---------- question ----------
+  function marksLabel(m) { return m + (m == 1 ? ' mark' : ' marks'); }
   function optionsOf(q) { return q.t === "tf" ? (q.o || ["True", "False"]) : q.o; }
   function renderQuiz() {
     var id = S.order[S.idx], q = byId[id], rec = saved.answers[id] || {};
@@ -529,7 +530,7 @@ table.mini th { background: var(--paper); font-weight: 500; }
     navbar.hidden = false;
     var h = '<section class="qhead"><div class="row"><span class="pos">' + (S.idx + 1) + ' / ' + n + '</span>' +
       '<h2>' + esc(chTitle(q.ch)) + '</h2></div>' +
-      '<div class="row"><span class="tag">' + TYPE_LABEL[q.t] + '</span>' + (q.tp ? '<span class="tag">' + esc(q.tp) + '</span>' : '') + '</div>' +
+      '<div class="row"><span class="tag">' + TYPE_LABEL[q.t] + '</span>' + (q.mk ? '<span class="tag">' + marksLabel(q.mk) + '</span>' : '') + (q.tp ? '<span class="tag">' + esc(q.tp) + '</span>' : '') + '</div>' +
       '<div class="frames-wrap"><div class="frames" role="list" aria-label="Questions in this set">' +
       S.order.map(function (qid, i) {
         var r = saved.answers[qid], cls = [];
@@ -632,7 +633,7 @@ table.mini th { background: var(--paper); font-weight: 500; }
       if (sec.t === "mcq") h += answerGrid(first, qs.length);
       qs.forEach(function (q) {
         num++;
-        h += '<div class="p-q"><div class="p-qt"><b class="p-n">' + num + '.</b><div>' + q.q + '</div></div>';
+        h += '<div class="p-q"><div class="p-qt"><b class="p-n">' + num + '.</b><div>' + q.q + (q.mk ? ' <i>[' + marksLabel(q.mk) + ']</i>' : '') + '</div></div>';
         if (q.img) h += '<img class="p-img" src="img/' + esc(q.img) + '" alt="">';
         if (sec.t === "short") {
           h += '<div class="p-box" style="height:' + boxMm(q) + 'mm"></div>';
