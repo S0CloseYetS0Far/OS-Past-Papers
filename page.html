@@ -168,6 +168,15 @@ h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; letter-spacing: 
 table.mini { border-collapse: collapse; margin: .55rem 0; font: 400 .88rem/1.4 var(--f-mono); font-variant-numeric: tabular-nums; }
 table.mini th, table.mini td { border: 1px solid var(--rule); padding: .28rem .6rem; text-align: center; overflow-wrap: normal; }
 table.mini th { background: var(--paper); font-weight: 500; }
+/* fill-in cells inside question tables */
+table.mini td:has(> input.fill) { padding: 0; }
+input.fill { width: 2.4em; padding: .28rem 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: center; }
+input.fill:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+input.fill.box { width: 3.5em; border: 1px solid var(--rule); border-radius: 4px; }
+input.fill.w { width: 5.5em; }
+input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
+.fillin { margin-top: 1rem; padding-top: .8rem; border-top: 1px dashed var(--rule); }
+.fillhead { font: 500 .72rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
 .tbl { overflow-x: auto; max-width: 100%; }
 .tbl table.mini:not(:has(th)) td { white-space: nowrap; }   /* Gantt charts: keep "10–12" on one line */
 .fig { margin: 0; display: grid; gap: .35rem; }
@@ -475,7 +484,7 @@ table.mini th { background: var(--paper); font-weight: 500; }
     var rb = document.getElementById("resetBtn");
     if (rb) rb.addEventListener("click", function () { resetArmed = true; renderHome(); });
     var ry = document.getElementById("resetYes");
-    if (ry) ry.addEventListener("click", function () { saved.answers = {}; resetArmed = false; persist(); renderHome(); });
+    if (ry) ry.addEventListener("click", function () { saved.answers = {}; saved.fills = {}; resetArmed = false; persist(); renderHome(); });
     var rn = document.getElementById("resetNo");
     if (rn) rn.addEventListener("click", function () { resetArmed = false; renderHome(); });
     app.querySelectorAll("[data-type]").forEach(function (b) {
@@ -566,6 +575,12 @@ table.mini th { background: var(--paper); font-weight: 500; }
     });
     var ss = document.getElementById("showSol");
     if (ss) ss.addEventListener("click", reveal);
+    // fill-in cells: keep what was typed across re-renders and reloads
+    var fills = saved.fills = saved.fills || {};
+    app.querySelectorAll(".qtext input.fill").forEach(function (inp, i) {
+      inp.value = (fills[id] || [])[i] || "";
+      inp.addEventListener("input", function () { (fills[id] = fills[id] || [])[i] = inp.value; persist(); });
+    });
     app.querySelectorAll("[data-grade]").forEach(function (b) {
       b.addEventListener("click", function () {
         var r = saved.answers[id] || {}; r.done = true; r.ok = b.getAttribute("data-grade") === "1";
