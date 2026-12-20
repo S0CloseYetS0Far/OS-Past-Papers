@@ -409,13 +409,22 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function chTitle(n) { return n === "all" ? "All chapters" : "Chapter " + n + " · " + D.chapters[n].title; }
+  function chTitle(n) { return n === "all" ? "All chapters" : n === "mistakes" ? "My mistakes" : "Chapter " + n + " · " + D.chapters[n].title; }
 
   // ---------- state ----------
   var S = { view: "home", chapter: null, order: [], idx: 0 };
   var resetArmed = false;
 
+  // a mistake = answered wrong (or self-graded "review later"), or picked for a retry and not yet answered right
+  function mistakeIds() {
+    var redo = saved.redo || [];
+    return D.questions.filter(function (q) {
+      var a = saved.answers[q.id];
+      return a && a.done ? a.ok === false : redo.indexOf(q.id) >= 0;
+    }).map(function (q) { return q.id; });
+  }
   function poolFor(ch) {
+    if (ch === "mistakes") return mistakeIds().map(function (id) { return byId[id]; });
     var list = ch === "all" ? D.questions.slice() : (byCh[ch] || []).slice();
     list = list.filter(function (q) { return saved.types.indexOf(q.t) >= 0; });
     return list;
@@ -423,6 +432,11 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
   function start(ch, ids) {
     var list = ids ? ids.map(function (id) { return byId[id]; }) : poolFor(ch);
     if (!list.length) return;
+    if (ch === "mistakes") { // answers are locked once given, so clear them to allow a retry; redo keeps the list if you stop halfway
+      saved.redo = list.map(function (q) { return q.id; });
+      saved.redo.forEach(function (id) { delete saved.answers[id]; });
+      persist();
+    }
     S.chapter = ch;
     S.order = (saved.shuffle ? shuffled(list) : list).map(function (q) { return q.id; });
     S.idx = 0;
@@ -441,7 +455,7 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
     var total = D.questions.length;
     var exams = Object.keys(D.sources).length;
     var refs = D.questions.reduce(function (n, q) { return n + q.from.length; }, 0);
-    var st = answeredStats(D.questions);
+    var st = answeredStats(D.questions), nMistakes = mistakeIds().length;
     var h = '<section class="hero"><span class="label">Exam questions sorted by lecture chapter</span>' +
       '<h1>Practice every past OS exam question, chapter by chapter.</h1>' +
       '<p>Each question is solved and explained, with the exam it came from and the lecture slide it is based on. Pick a chapter, answer one question at a time, and use Next to move on.</p>' +
@@ -455,10 +469,11 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
         return '<button type="button" class="chip" data-type="' + t + '" aria-pressed="' + (saved.types.indexOf(t) >= 0) + '">' + TYPE_LABEL[t] + '</button>';
       }).join("") + '</div>' +
       '<div class="ctl-row"><span class="label">Progress</span>' +
-      (st.done
+      (st.done || nMistakes
         ? (resetArmed
           ? '<span style="font-size:.9rem">Clear all ' + st.done + ' saved answers?</span><button type="button" class="chip" id="resetYes">Yes, reset</button><button type="button" class="chip" id="resetNo">Cancel</button>'
-          : '<button type="button" class="chip" id="resetBtn">Reset my answers</button>')
+          : (nMistakes ? '<button type="button" class="chip" id="mistakesBtn">Retry my ' + nMistakes + ' mistake' + (nMistakes === 1 ? '' : 's') + '</button>' : '') +
+            '<button type="button" class="chip" id="resetBtn">Reset my answers</button>')
         : '<span style="font-size:.9rem;color:var(--muted)">No answers saved yet</span>') +
       '</div></section>';
 
@@ -481,10 +496,12 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
     document.getElementById("shuffleSw").addEventListener("click", function () {
       saved.shuffle = !saved.shuffle; persist(); renderHome();
     });
+    var mb = document.getElementById("mistakesBtn");
+    if (mb) mb.addEventListener("click", function () { start("mistakes"); });
     var rb = document.getElementById("resetBtn");
     if (rb) rb.addEventListener("click", function () { resetArmed = true; renderHome(); });
     var ry = document.getElementById("resetYes");
-    if (ry) ry.addEventListener("click", function () { saved.answers = {}; saved.fills = {}; resetArmed = false; persist(); renderHome(); });
+    if (ry) ry.addEventListener("click", function () { saved.answers = {}; saved.fills = {}; saved.redo = []; resetArmed = false; persist(); renderHome(); });
     var rn = document.getElementById("resetNo");
     if (rn) rn.addEventListener("click", function () { resetArmed = false; renderHome(); });
     app.querySelectorAll("[data-type]").forEach(function (b) {
@@ -499,7 +516,7 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
     });
     app.querySelectorAll("[data-ch]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var v = b.getAttribute("data-ch"); start(v === "all" ? "all" : +v);
+        var v = b.getAttribute("data-ch"); start(v === "all" || v === "mistakes" ? v : +v);
       });
     });
   }
