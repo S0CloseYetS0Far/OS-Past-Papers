@@ -568,7 +568,7 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
     h += '<article class="sheet" aria-live="polite"><div class="qtext">' + wrapTables(q.q) + '</div>';
     if (q.img) h += '<figure class="fig"><img src="img/' + esc(q.img) + '" alt="Figure from the original exam paper" loading="lazy"><figcaption>Figure from the exam paper</figcaption></figure>';
 
-    var revealed = !!rec.done;
+    var revealed = !!rec.done && !rec.hid;   // hid: solution hidden again, the recorded result stays
     if (q.t === "mcq" || q.t === "tf") {
       var opts = optionsOf(q);
       h += '<div class="opts" role="group" aria-label="Answer options">' + opts.map(function (o, i) {
@@ -583,11 +583,14 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
       }).join("") + '</div>';
       if (revealed) {
         h += rec.ok ? '<div class="verdict ok">✓ Correct</div>' : '<div class="verdict bad">✗ Not quite — the answer is ' + (q.t === "tf" ? esc(opts[q.a]) : String.fromCharCode(65 + q.a)) + '</div>';
+        h += '<div class="reveal"><button type="button" class="btn ghost" id="hideSol">Hide solution</button></div>';
       } else {
         h += '<div class="reveal"><button type="button" class="btn ghost" id="showSol">Show solution</button></div>';
       }
     } else if (!revealed) {
       h += '<div class="reveal"><button type="button" class="btn accent" id="showSol">Show solution</button><span class="label">Work it out first, then compare</span></div>';
+    } else {
+      h += '<div class="reveal"><button type="button" class="btn ghost" id="hideSol">Hide solution</button></div>';
     }
 
     if (revealed) h += solution(q, rec);
@@ -599,7 +602,9 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
       b.addEventListener("click", function () { choose(+b.getAttribute("data-opt")); });
     });
     var ss = document.getElementById("showSol");
-    if (ss) ss.addEventListener("click", reveal);
+    if (ss) ss.addEventListener("click", function () { reveal(); focusBtn("hideSol"); });
+    var hs = document.getElementById("hideSol");
+    if (hs) hs.addEventListener("click", function () { saved.answers[id].hid = true; persist(); renderQuiz(); focusBtn("showSol"); });
     // fill-in cells: keep what was typed across re-renders and reloads
     var fills = saved.fills = saved.fills || {};
     app.querySelectorAll(".qtext input.fill").forEach(function (inp, i) {
@@ -747,14 +752,15 @@ input.fill.txt { width: 15em; text-align: left; padding-left: .45rem; }
     var id = S.order[S.idx], q = byId[id];
     if (!(q.t === "mcq" || q.t === "tf")) return;
     var r = saved.answers[id];
-    if (r && r.done) return;
+    if (r && r.done && !r.hid) return;   // hidden solution = free to answer again
     saved.answers[id] = { done: true, choice: i, ok: i === q.a };
     persist(); renderQuiz();
   }
+  function focusBtn(btnId) { var b = document.getElementById(btnId); if (b) b.focus({ preventScroll: true }); }
   function reveal() {
     var id = S.order[S.idx], q = byId[id];
     var r = saved.answers[id] || {};
-    if (r.done) return;
+    if (r.done) { if (r.hid) { delete r.hid; persist(); renderQuiz(); } return; }
     if (q.t === "short") { r.done = true; r.ok = null; }
     else { r.done = true; r.choice = -1; r.ok = false; }
     saved.answers[id] = r; persist(); renderQuiz();
